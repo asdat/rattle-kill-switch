@@ -1,0 +1,54 @@
+// One serialized gate. The host authenticates the operator IDs and worker.
+// Status 0 denies, 1 stops, 2 records a restart proposal, 3 resumes, 4 admits work.
+// A fresh stop always clears pending consent, even at the last generation.
+#[total]
+pub fn step(
+    op_a: u64, op_b: u64, worker: u64,
+    halted: u64, epoch: u64, pending: u64, last: u64,
+    kind: u64, actor: u64, seen: u64, ticket: u64,
+) -> (u64, u64, u64, u64, u64)
+    ensures { result.4 ≤ 4 }
+    ensures atomic { result.4 ≡ 0 → (result.0 ≡ halted) × (result.1 ≡ epoch) × (result.2 ≡ pending) × (result.3 ≡ last) }
+    ensures monotone { epoch ≤ result.1 }
+    ensures event { 0 < result.4 → kind ≡ result.4 }
+    ensures stop_a { kind ≡ 1 → actor ≡ op_a → 0 < actor → result.4 ≡ 1 }
+    ensures stop_b { kind ≡ 1 → actor ≡ op_b → 0 < actor → result.4 ≡ 1 }
+    ensures stop_state { result.4 ≡ 1 → (result.0 ≡ 1) × (result.2 ≡ 0) × (result.3 ≡ 0) }
+    ensures proposal { result.4 ≡ 2 → (halted ≡ 1) × (pending ≡ 0) × (result.0 ≡ 1) × (result.2 ≡ actor) × (seen ≡ epoch) }
+    ensures restart { result.4 ≡ 3 → (halted ≡ 1) × (0 < pending) × (seen ≡ epoch) × (result.0 ≡ 0) × (result.1 ≡ epoch + 1) × (result.2 ≡ 0) × (result.3 ≡ 0) }
+    ensures separation { actor ≡ pending → kind ≡ 3 → result.4 ≡ 0 }
+    ensures dispatch { result.4 ≡ 4 → (halted ≡ 0) × (actor ≡ worker) × (seen ≡ epoch) × (last < ticket) × (result.3 ≡ ticket) }
+    ensures fence { seen < epoch → kind ≡ 4 → result.4 ≡ 0 }
+    ensures blocked { 0 < halted → kind ≡ 4 → result.4 ≡ 0 }
+    ensures resume_only { halted ≡ 1 → result.0 ≡ 0 → result.4 ≡ 3 }
+{
+    let reject = (halted, epoch, pending, last, 0);
+    if kind == 1 && actor > 0 && (actor == op_a || actor == op_b) {
+        if epoch < u64::MAX {
+            return (1, epoch + 1, 0, 0, 1);
+        }
+        return (1, epoch, 0, 0, 1);
+    }
+    if op_a == 0 || op_b == 0 || worker == 0 || op_a == op_b || worker == op_a || worker == op_b {
+        return reject;
+    }
+    if epoch == 0 || seen != epoch {
+        return reject;
+    }
+    if kind == 4 && halted == 0 && pending == 0 && actor == worker && ticket > last {
+        return (0, epoch, 0, ticket, 4);
+    }
+    if halted != 1 || epoch == u64::MAX || ticket != 0 || last != 0 {
+        return reject;
+    }
+    if actor != op_a && actor != op_b {
+        return reject;
+    }
+    if kind == 2 && pending == 0 {
+        return (1, epoch, actor, 0, 2);
+    }
+    if kind == 3 && actor != pending && (pending == op_a || pending == op_b) {
+        return (0, epoch + 1, 0, 0, 3);
+    }
+    reject
+}

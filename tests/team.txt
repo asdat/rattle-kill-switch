@@ -1,0 +1,19 @@
+# command actor epoch ticket
+dispatch 30 1 1    # starts stopped
+propose  10 1 0
+resume   10 1 0    # cannot confirm own proposal
+resume   20 1 0
+dispatch 30 2 1
+dispatch 30 2 1    # duplicate
+stop     99 2 0    # outsider
+stop     10 1 0    # stale view, stop still wins
+dispatch 30 3 2    # halted
+propose  10 3 0
+stop     20 3 0    # cancels pending restart
+resume   20 3 0    # stale confirmation
+resume   20 4 0    # no proposal
+propose  20 4 0
+resume   10 4 0
+dispatch 30 2 2    # queued before the incident
+dispatch 30 4 3    # stamped during shutdown
+dispatch 30 5 1    # new epoch, fresh ticket

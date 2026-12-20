@@ -1,0 +1,9 @@
+propose actor=10 seen=18446744073709551614 ticket=0 PROPOSED halted=1 epoch=18446744073709551614 pending=10 last=0
+resume actor=20 seen=18446744073709551614 ticket=0 RESUMED halted=0 epoch=18446744073709551615 pending=0 last=0
+dispatch actor=30 seen=18446744073709551615 ticket=18446744073709551615 PERMIT halted=0 epoch=18446744073709551615 pending=0 last=18446744073709551615
+dispatch actor=30 seen=18446744073709551615 ticket=18446744073709551615 DENY halted=0 epoch=18446744073709551615 pending=0 last=18446744073709551615
+stop actor=10 seen=0 ticket=0 STOPPED halted=1 epoch=18446744073709551615 pending=0 last=0
+dispatch actor=30 seen=18446744073709551615 ticket=1 DENY halted=1 epoch=18446744073709551615 pending=0 last=0
+propose actor=20 seen=18446744073709551615 ticket=0 DENY halted=1 epoch=18446744073709551615 pending=0 last=0
+resume actor=10 seen=18446744073709551615 ticket=0 DENY halted=1 epoch=18446744073709551615 pending=0 last=0
+stop actor=20 seen=18446744073709551615 ticket=0 STOPPED halted=1 epoch=18446744073709551615 pending=0 last=0

@@ -1,0 +1,49 @@
+1771561 six-event histories matched the independent model
+source_contracts UNSAT
+missing_return_or_overflow UNSAT
+history_base UNSAT
+admission UNSAT
+stop_always UNSAT
+proposal UNSAT
+restart UNSAT
+dispatch UNSAT
+rejection UNSAT
+blocked UNSAT
+worker_only UNSAT
+current_epoch UNSAT
+ticket_order UNSAT
+two_operators UNSAT
+restart_only UNSAT
+epoch_monotone UNSAT
+exhaustion UNSAT
+ranges UNSAT
+history_step UNSAT
+history_dispatch UNSAT
+history_restart UNSAT
+stop_base UNSAT
+stop_induction UNSAT
+ticket_base UNSAT
+ticket_induction UNSAT
+source_equals_mir UNSAT
+team replay passed
+limits replay passed
+Detected stop_always actor > 0 => actor > 1
+Detected stop_always kind == 1 => kind == 1 && seen == epoch
+Detected rejection || actor == op_b => || actor == worker
+Detected stop_always (1, epoch + 1, 0, 0, 1) => (1, epoch + 1, pending, 0, 1)
+Detected missing_return_or_overflow epoch < u64::MAX => epoch <= u64::MAX
+Detected exhaustion epoch == u64::MAX || => [removed]
+Detected worker_only || worker == op_b => [removed]
+Detected worker_only actor == worker => actor > 0
+Detected current_epoch epoch == 0 || => [removed]
+Detected stop_induction seen != epoch => seen > epoch
+Detected blocked halted == 0 && => [removed]
+Detected ticket_induction ticket > last => ticket >= last
+Detected ticket_base (0, epoch, 0, ticket, 4) => (0, epoch, 0, last, 4)
+Detected admission ticket != 0 || => [removed]
+Detected admission || last != 0 => [removed]
+Detected history_step (1, epoch, actor, 0, 2) => (1, epoch, worker, 0, 2)
+Detected two_operators actor != pending && => [removed]
+Detected two_operators (pending == op_a || pending == op_b) => pending > 0
+Detected restart (0, epoch + 1, 0, 0, 3) => (0, epoch, 0, 0, 3)
+Detected rejection pending, last, 0 => pending, 0, 0
